@@ -1,0 +1,20 @@
+
+spring:
+  datasource:
+    # Altere 'NOME_DO_BANCO' para o nome do seu schema no MySQL
+    url: jdbc:mysql://localhost:3306/DsCommerce?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: root
+    password: Felipe@1garcia441
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      # 'update' cria as tabelas se não existirem e altera se houver mudanças nas entidades
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+server:
+  port: 8081
