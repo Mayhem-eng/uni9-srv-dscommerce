@@ -4,15 +4,14 @@ import br.com.devsuperior.dscommerce.adapter.input.dto.categoryDto.CategoryReque
 import br.com.devsuperior.dscommerce.adapter.input.dto.categoryDto.CategoryResponseDto;
 import br.com.devsuperior.dscommerce.adapter.input.mapper.category.CategoryMapper;
 import br.com.devsuperior.dscommerce.application.domain.Category;
-import br.com.devsuperior.dscommerce.application.port.input.category.CreateCategoryUseCase;
+import br.com.devsuperior.dscommerce.application.port.input.category.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
@@ -20,7 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class CategoryController {
 
     private final CreateCategoryUseCase createCategoryUseCase;
+    private final FindByIdCategoryUseCase findByIdCategoryUseCase;
+    private final FindAllCategoryUseCase findAllCategoryUseCase;
     private final CategoryMapper categoryMapper;
+    private final UpdateCategoryUseCase updateCategoryUseCase;
+    private final DeleteCategoryUseCase deleteCategoryUseCase;
+
 
     @PostMapping(path = "/create")
     public ResponseEntity<CategoryResponseDto> createCategory(@RequestBody @Valid CategoryRequestDto categoryRequestDto){
@@ -32,4 +36,53 @@ public class CategoryController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
+
+    @GetMapping(value = "/{id}")
+    public ResponseEntity<CategoryResponseDto> findById(@PathVariable Long id) {
+
+        Category category = findByIdCategoryUseCase.findById(id);
+
+        CategoryResponseDto responseDto = categoryMapper.fromCategoryToResponseDto(category);
+
+        return ResponseEntity.ok().body(responseDto);
+
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CategoryResponseDto>> findAll(){
+
+        List<Category> categories = findAllCategoryUseCase.findAll();
+
+        List<CategoryResponseDto> response = categoryMapper.fromCategoryToCategoryrResponse(categories);
+
+        return ResponseEntity.ok().body(response);
+
+    }
+
+
+    @PutMapping(value = "/{id}")
+    public ResponseEntity<CategoryResponseDto> update(@PathVariable Long id, @Valid @RequestBody CategoryRequestDto dto) {
+
+        Category newCategory = categoryMapper.fromRequestToCategory(dto);
+
+        Category categoryUpdate = updateCategoryUseCase.updateCategory(id, newCategory);
+
+        CategoryResponseDto responseDto = categoryMapper.fromCategoryToResponseDto(categoryUpdate);
+
+        return ResponseEntity.ok().body(responseDto);
+
+    }
+
+    @DeleteMapping(value = "/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+
+        if(deleteCategoryUseCase.deleteCategory(id)){
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        }
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+
+
+    }
+
 }

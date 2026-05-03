@@ -1,27 +1,18 @@
 package br.com.devsuperior.dscommerce.adapter.input.controller.product;
 
-import br.com.devsuperior.dscommerce.adapter.input.dto.categoryDto.CategoryRequestDto;
 import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductRequestDto;
 import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductResponseDto;
-import br.com.devsuperior.dscommerce.adapter.input.mapper.category.CategoryMapper;
 import br.com.devsuperior.dscommerce.adapter.input.mapper.product.ProductMapper;
-import br.com.devsuperior.dscommerce.adapter.output.Entity.CategoryEntity;
-import br.com.devsuperior.dscommerce.adapter.output.Entity.ProductEntity;
-import br.com.devsuperior.dscommerce.application.domain.Category;
 import br.com.devsuperior.dscommerce.application.domain.Product;
-import br.com.devsuperior.dscommerce.application.port.input.product.CreateProductUseCase;
+import br.com.devsuperior.dscommerce.application.port.input.product.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.rmi.UnexpectedException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @RestController
@@ -30,8 +21,11 @@ public class ProductController {
 
 
     private final ProductMapper productMapper;
-    private final CategoryMapper categoryMapper;
     private final CreateProductUseCase createProductUseCase;
+    private final FindByIdProductUseCase findByIdProductUseCase;
+    private final FindAllProductUseCase findAllProductUseCase;
+    private final UpdateProductUseCase updateProductUseCase;
+    private final DeleteProductUseCase deleteProductUseCase;
 
 
     @PostMapping(path = "/create")
@@ -40,7 +34,7 @@ public class ProductController {
             Product product = productMapper.fromRequesttoDomain(productRequestDto);
 
 //        try {
-            Product productCreate = createProductUseCase.createProduct(product, product.getCategories());
+            Product productCreate = createProductUseCase.createProduct(product);
 
             ProductResponseDto responseDto = productMapper.fromDomainToResponseDto(productCreate);
 
@@ -50,7 +44,51 @@ public class ProductController {
 //            throw new UnexpectedException("Excecao ao tentar salvar produto");
 //        }
 
+    }
 
+    @GetMapping(value = "/{id}")
+    public ResponseEntity<ProductResponseDto> findById(@PathVariable Long id) {
+        Product product = findByIdProductUseCase.findById(id);
+
+        ProductResponseDto responseDto = productMapper.fromDomainToResponseDto(product);
+
+        return ResponseEntity.ok().body(responseDto);
+
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ProductResponseDto>> findAll(){
+
+        List<Product> products = findAllProductUseCase.findAll();
+
+        return ResponseEntity.status(HttpStatus.OK).body(productMapper.fromDomainToResponseDto(products));
+
+
+
+    }
+
+
+    @PutMapping(value = "/{id}")
+    public ResponseEntity<ProductResponseDto> update(@PathVariable Long id, @Valid @RequestBody ProductRequestDto dto) {
+        Product product = productMapper.fromRequesttoDomain(dto);
+        product.setId(id);
+
+        Product newProduct = updateProductUseCase.updateProduct(id, product);
+
+        return ResponseEntity.ok().body(productMapper.fromDomainToResponseDto(newProduct));
+
+    }
+
+    @DeleteMapping(value = "/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+
+
+        Product product = findByIdProductUseCase.findById(id);
+        deleteProductUseCase.deleteProduct(product.getId());
+
+
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 
 
     }

@@ -2,7 +2,6 @@ package br.com.devsuperior.dscommerce.application.domain;
 
 import br.com.devsuperior.dscommerce.application.domain.exception.DomainException;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -18,12 +17,12 @@ public class Product {
 
     private String imgUrl;
 
-    private List<Category> categories = new ArrayList<>();
+    private Category category;
 
     public Product() {
     }
 
-    public Product(Long id, String name, String description, Double price, String imgUrl) {
+    public Product(Long id, String name, String description, Double price, String imgUrl, Category category) {
         validateName(name);
         validatePrice(price);
         validateImgUrl(imgUrl);
@@ -33,6 +32,7 @@ public class Product {
         this.description = description;
         this.price = price;
         this.imgUrl = imgUrl;
+        this.category = category;
     }
 
     private void validadeCategory(List<Category> categories) {
@@ -107,23 +107,17 @@ public class Product {
         this.imgUrl = imgUrl;
     }
 
-    public void setCategories(List<Category> category) {
-        this.categories = category;
-    }
 
     public String getImgUrl() {
         return imgUrl;
     }
 
-    public void addCategory(Category category) {
-        if(category == null){
-            throw new DomainException("O produto deve pertencer a uma categoria");
-        }
-        this.categories.add(category);
+    public Category getCategory() {
+        return category;
     }
 
-    public List<Category> getCategories() {
-        return categories;
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
     public Product updateProduct(Product product){
@@ -141,5 +135,17 @@ public class Product {
         }
 
         return this;
+    }
+
+    @Override
+    public String toString() {
+        return "Product{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", price=" + price +
+                ", imgUrl='" + imgUrl + '\'' +
+                ", category=" + category +
+                '}';
     }
 }

@@ -2,10 +2,6 @@ package br.com.devsuperior.dscommerce.adapter.output.Entity;
 
 import br.com.devsuperior.dscommerce.application.domain.Product;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-
-import java.util.List;
 
 @Entity
 @Table(name = "TB_PRODUCT")
@@ -23,8 +19,18 @@ public class ProductEntity {
 
     private String imgUrl;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    private List<CategoryEntity> categories;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private CategoryEntity category;
+
+    public CategoryEntity getCategory() {
+        return category;
+    }
+
+    public void setCategory(CategoryEntity category) {
+        this.category = category;
+    }
 
     public Long getId() {
         return id;
@@ -66,13 +72,7 @@ public class ProductEntity {
         this.imgUrl = imgUrl;
     }
 
-    public List<CategoryEntity> getCategories() {
-        return categories;
-    }
 
-    public void setCategories(List<CategoryEntity> categories) {
-        this.categories = categories;
-    }
 
     public ProductEntity atualizarProduto(Product product) {
         if(product.getName() != null) {

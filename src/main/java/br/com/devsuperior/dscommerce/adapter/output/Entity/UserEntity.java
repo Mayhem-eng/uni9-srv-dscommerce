@@ -1,22 +1,20 @@
 package br.com.devsuperior.dscommerce.adapter.output.Entity;
 
 import br.com.devsuperior.dscommerce.application.domain.enums.Role;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
-@Entity
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class User {
+@Table(name = "tb_user")
+@Entity
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,5 +30,6 @@ public class User {
 
     private String password;
 
+    @Enumerated(EnumType.STRING)
     private Role role;
 }

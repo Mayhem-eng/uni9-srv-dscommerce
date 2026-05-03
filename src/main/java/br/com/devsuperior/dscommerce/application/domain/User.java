@@ -7,24 +7,29 @@ import java.time.LocalDate;
 
 public class User {
 
-    private final Long id;
+    private Long id;
 
-    private final String name;
+    private String name;
 
-    private final String email;
+    private String email;
 
-    private final String phone;
+    private String phone;
 
-    private final LocalDate birthDate;
+    private LocalDate birthDate;
 
-    private final String password;
+    private String password;
 
-    private final Role role;
+    private Role role;
+
+//    public User(){}
 
     public User(Long id, String name, String email, String phone, LocalDate birthDate, String password, Role role) {
+        validateName(name);
         validateEmail(email);
         validateAge(birthDate);
         validatePassword(password);
+        validatePhoneNumber(phone);
+
 
         this.id = id;
         this.name = name;
@@ -33,6 +38,17 @@ public class User {
         this.birthDate = birthDate;
         this.password = password;
         this.role = (role != null) ? role : Role.USER;
+    }
+
+    private void validateName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new DomainException("Name e null ou vazio");
+        }
+
+        if(name.matches("\\d+")){
+            throw new DomainException("O nome náo pode conter apenas numeros");
+        }
+
     }
 
     private void validateAge(LocalDate birthDate) {
@@ -69,6 +85,13 @@ public class User {
         }
     }
 
+    public void validatePhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.length() != 11) {
+            throw new DomainException("Phone deve ter pelo menos 11 caracteres.");
+        }
+
+    }
+
     public Long getId() {
         return id;
     }
@@ -95,5 +118,33 @@ public class User {
 
     public Role getRole() {
         return role;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }

@@ -2,10 +2,10 @@ package br.com.devsuperior.dscommerce.config;
 
 import br.com.devsuperior.dscommerce.adapter.output.persistence.CategoryPersistenceAdapter;
 import br.com.devsuperior.dscommerce.adapter.output.persistence.ProductPersistenceAdapter;
-import br.com.devsuperior.dscommerce.application.port.input.product.CreateProductUseCase;
-import br.com.devsuperior.dscommerce.application.port.output.product.CategoryOutputPort;
+import br.com.devsuperior.dscommerce.adapter.output.persistence.UserPersistenceAdapter;
 import br.com.devsuperior.dscommerce.application.usecase.CategoryService;
 import br.com.devsuperior.dscommerce.application.usecase.ProductService;
+import br.com.devsuperior.dscommerce.application.usecase.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -20,5 +20,10 @@ public class SpringConfigBeans {
     @Bean
     public CategoryService categoryService(CategoryPersistenceAdapter categoryPersistenceAdapter){
         return new CategoryService(categoryPersistenceAdapter);
+    }
+
+    @Bean
+    public UserService  userService(UserPersistenceAdapter userPersistenceAdapter){
+        return new UserService(userPersistenceAdapter);
     }
 }

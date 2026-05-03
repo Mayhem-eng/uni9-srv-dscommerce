@@ -2,21 +2,17 @@ package br.com.devsuperior.dscommerce.application.usecase;
 
 import br.com.devsuperior.dscommerce.application.domain.Category;
 import br.com.devsuperior.dscommerce.application.domain.Product;
+import br.com.devsuperior.dscommerce.application.domain.exception.DomainException;
 import br.com.devsuperior.dscommerce.application.domain.exception.DuplicateProductNameException;
 import br.com.devsuperior.dscommerce.application.domain.exception.NotFoundCategoryException;
 import br.com.devsuperior.dscommerce.application.domain.exception.NotFoundProductException;
-import br.com.devsuperior.dscommerce.application.port.input.product.CreateProductUseCase;
-import br.com.devsuperior.dscommerce.application.port.input.product.DeleteProductUseCase;
-import br.com.devsuperior.dscommerce.application.port.input.product.FindAllProductUseCase;
-import br.com.devsuperior.dscommerce.application.port.input.product.UpdateProductUseCase;
-import br.com.devsuperior.dscommerce.application.port.output.product.CategoryOutputPort;
+import br.com.devsuperior.dscommerce.application.port.input.product.*;
+import br.com.devsuperior.dscommerce.application.port.output.category.CategoryOutputPort;
 import br.com.devsuperior.dscommerce.application.port.output.product.ProductOutputPort;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
-public class ProductService implements CreateProductUseCase, UpdateProductUseCase, DeleteProductUseCase, FindAllProductUseCase {
+public class ProductService implements CreateProductUseCase, UpdateProductUseCase, DeleteProductUseCase, FindAllProductUseCase, FindByIdProductUseCase {
 
 //    Na Arquitetura Hexagonal purista, o seu Domínio (Service)é isolado e não possui
 //    anotações do Spring (@Service). Para que o sistema funcione, a camada de Infraestrutura
@@ -61,29 +57,27 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
     }
 
     @Override
-    public Product createProduct(Product product, List<Category> categories) {
+    public Product createProduct(Product product) {
 
         if(productOutputPort.existeProduto(product.getName())){
             throw new DuplicateProductNameException("O produto " + product.getName() + " ja esta cadastrado");
         };
 
-        Set<String> categoryNames = categories.stream().map(Category::getName).collect(Collectors.toSet());
-        List<Category> categoryList = categoryOutputPort.findAllByNameIn(categoryNames);
+        Category category = categoryOutputPort.buscarPorNome(product.getCategory().getName()).orElseThrow(
+                () -> new NotFoundCategoryException("A categoria " + product.getCategory().getName() + " náo existe")
+        );
 
-        if(categoryNames.size() != categoryList.size()){
-            throw new NotFoundCategoryException("Uma ou mais categorias nao esta registrada");
-        }
 
-        Product productSaved = new Product(product.getId(), product.getName(), product.getDescription(), product.getPrice(), product.getImgUrl());
-        categories.forEach(productSaved::addCategory);
+        Product productSaved = new Product(product.getId(), product.getName(), product.getDescription(), product.getPrice(), product.getImgUrl(), category);
+
 
         return productOutputPort.salvarProduto(productSaved);
     }
 
     @Override
-    public Product updateProduct(Product product) {
+    public Product updateProduct(Long id, Product product) {
 
-        Product newProduct = productOutputPort.buscarProdutoPorId(product.getId()).orElseThrow(() ->
+        Product newProduct = productOutputPort.buscarProdutoPorId(id).orElseThrow(() ->
                 new NotFoundProductException("Produto nao encontrado"));
 
         if(productOutputPort.existeProduto(product.getName())){
@@ -91,15 +85,17 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
         }
 
 
-        return productOutputPort.salvarProduto(newProduct);
+        newProduct.updateProduct(product);
+
+        return productOutputPort.atualizarProduto(newProduct);
 
     }
 
     @Override
-    public Boolean deleteProduct(String name) {
+    public Boolean deleteProduct(Long id) {
 
-        if(productOutputPort.existeProduto(name)){
-            productOutputPort.deletarProduto(name);
+        if(productOutputPort.buscarProdutoPorId(id).isPresent()){
+            productOutputPort.deletarProduto(id);
             return true;
         }
         throw new NotFoundProductException("Produto nao encontrado");
@@ -109,7 +105,29 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
     @Override
     public List<Product> findAll() {
 
-        return productOutputPort.buscarTodosOsProdutos();
+        List<Product> products = productOutputPort.buscarTodosOsProdutos();
+
+        if(products.isEmpty()){
+            throw new DomainException("Nenhum produto cadastrado");
+        }
+
+        return products;
+
+    }
+
+    @Override
+    public Product findById(Long id) {
+
+        if(id == null) {
+            throw new IllegalArgumentException("O id nao pode ser nulo ");
+        }
+
+        Product product = productOutputPort.buscarProdutoPorId(id).orElseThrow(
+                () -> new NotFoundProductException("Produto nao encontrado")
+        );
+
+        return product;
+
 
     }
 }

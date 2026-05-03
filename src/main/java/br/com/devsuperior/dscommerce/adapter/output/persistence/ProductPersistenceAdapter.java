@@ -4,11 +4,10 @@ import br.com.devsuperior.dscommerce.adapter.input.mapper.product.ProductMapper;
 import br.com.devsuperior.dscommerce.adapter.output.Entity.ProductEntity;
 import br.com.devsuperior.dscommerce.adapter.output.repository.ProductJpaRepository;
 import br.com.devsuperior.dscommerce.application.domain.Product;
-import br.com.devsuperior.dscommerce.application.domain.exception.NotFoundProductException;
 import br.com.devsuperior.dscommerce.application.port.output.product.ProductOutputPort;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.apachecommons.CommonsLog;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,8 +20,10 @@ public class ProductPersistenceAdapter implements ProductOutputPort {
     private final ProductMapper productMapper;
 
 
+    @Transactional
     @Override
     public Product salvarProduto(Product product) {
+
         ProductEntity productEntity = productJpaRepository
                 .save(productMapper.fromDomainToEntity(product));
 
@@ -30,23 +31,19 @@ public class ProductPersistenceAdapter implements ProductOutputPort {
     }
 
     @Override
-    public Boolean deletarProduto(String name) {
-        return productJpaRepository.deleteByName(name);
+    public void deletarProduto(Long id) {
+        productJpaRepository.deleteById(id);
     }
 
 
     @Override
     public Product atualizarProduto(Product product) {
-            ProductEntity productUpdate = productJpaRepository.getReferenceById(product.getId());
 
-            if(productUpdate.getName() != null) {
-                productUpdate.atualizarProduto(product);
+        ProductEntity productEntity = new ProductEntity();
+        productMapper.updateEntityFromDomain(product, productEntity);
 
-                return productMapper.fromEntityToDomain(productJpaRepository.save(productUpdate));
-            }
-            else{
-                return null;
-            }
+        return productMapper.fromEntityToDomain(productJpaRepository.save(productEntity));
+
 
     }
 

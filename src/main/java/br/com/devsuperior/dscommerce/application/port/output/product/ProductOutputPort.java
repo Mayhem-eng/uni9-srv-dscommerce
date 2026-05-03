@@ -7,8 +7,9 @@ import java.util.Optional;
 
 public interface ProductOutputPort {
 
-    Product salvarProduto(Product product);
-    Boolean deletarProduto(String name);
+    Product  salvarProduto(Product product);
+
+    void deletarProduto(Long id);
     Product atualizarProduto(Product product);
     Optional<Product> buscarProdutoPorId(Long id);
 //    Boolean existeProdutoComId(Long id);

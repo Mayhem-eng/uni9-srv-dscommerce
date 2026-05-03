@@ -3,14 +3,13 @@ package br.com.devsuperior.dscommerce.adapter.input.mapper.category;
 import br.com.devsuperior.dscommerce.adapter.input.dto.categoryDto.CategoryRequestDto;
 import br.com.devsuperior.dscommerce.adapter.input.dto.categoryDto.CategoryResponseDto;
 import br.com.devsuperior.dscommerce.adapter.output.Entity.CategoryEntity;
-import br.com.devsuperior.dscommerce.adapter.output.Entity.ProductEntity;
 import br.com.devsuperior.dscommerce.application.domain.Category;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
 
 import java.util.List;
-import java.util.Set;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CategoryMapper {
@@ -24,7 +23,9 @@ public interface CategoryMapper {
 
     CategoryEntity fromCategoryToCategoryEntity(Category category);
 
-    List<CategoryEntity> fromCategoryToCategoryEntities(Set<Category> category);
+    void updateEntityFromDomain(Category category, @MappingTarget CategoryEntity  categoryEntity);
+
+    List<CategoryResponseDto> fromCategoryToCategoryrResponse(List<Category> category);
 
     List<Category> fromCategoryEntitiesToCategorys(List<CategoryEntity> categoryEntities);
 }

@@ -4,5 +4,5 @@ import br.com.devsuperior.dscommerce.application.domain.Product;
 
 public interface UpdateProductUseCase {
 
-    Product updateProduct(Product product);
+    Product updateProduct(Long id, Product product);
 }
