@@ -2,6 +2,7 @@ package br.com.devsuperior.dscommerce.adapter.input.mapper.product;
 
 import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductRequestDto;
 import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductResponseDto;
+import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductUpdateRequestDto;
 import br.com.devsuperior.dscommerce.adapter.output.Entity.ProductEntity;
 import br.com.devsuperior.dscommerce.application.domain.Category;
 import br.com.devsuperior.dscommerce.application.domain.Product;
@@ -33,6 +34,11 @@ public interface ProductMapper {
     List<Product> fromEntitiesToDomain(List<ProductEntity> products);
 
     List<ProductResponseDto> fromDomainToResponseDto(List<Product> products);
+
+    @BeanMapping(nullValuePropertyMappingStrategy =  NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(source = "productUpdateRequestDto.category", target = "category", qualifiedByName = "mapperCategory")
+    @Mapping(source = "id", target = "id")
+    Product updateProductToRequestFromDomain(Long id, ProductUpdateRequestDto productUpdateRequestDto, @MappingTarget Product product);
 
     @Named("mapperCategory")
     default Category map(String nome){

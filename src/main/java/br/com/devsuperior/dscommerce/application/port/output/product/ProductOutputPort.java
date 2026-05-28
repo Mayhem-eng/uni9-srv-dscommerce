@@ -15,7 +15,8 @@ public interface ProductOutputPort {
 //    Boolean existeProdutoComId(Long id);
     List<Product> buscarTodosOsProdutos();
 //    Optional<Product> buscarPorCategoriaId(Long categoryId);
-//    Optional<Product> buscarPorNome(String name);
+    Optional<Product> buscarPorNome(String name);
     Boolean existeProduto(String name);
+
 
 }

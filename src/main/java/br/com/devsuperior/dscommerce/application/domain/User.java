@@ -4,6 +4,7 @@ import br.com.devsuperior.dscommerce.application.domain.enums.Role;
 import br.com.devsuperior.dscommerce.application.domain.exception.DomainException;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 public class User {
 
@@ -19,11 +20,11 @@ public class User {
 
     private String password;
 
-    private Role role;
+    private Set<Role> role;
 
-//    public User(){}
+    public User(){}
 
-    public User(Long id, String name, String email, String phone, LocalDate birthDate, String password, Role role) {
+    public User(Long id, String name, String email, String phone, LocalDate birthDate, String password, Set<Role> role) {
         validateName(name);
         validateEmail(email);
         validateAge(birthDate);
@@ -37,7 +38,7 @@ public class User {
         this.phone = phone;
         this.birthDate = birthDate;
         this.password = password;
-        this.role = (role != null) ? role : Role.USER;
+        this.role = (role != null) ? role : Set.of(Role.USER);
     }
 
     private void validateName(String name) {
@@ -64,7 +65,7 @@ public class User {
     }
 
     public boolean isAdmin() {
-        return this.role == Role.ADMIN;
+        return this.role.contains(Role.ADMIN);
     }
 
     // Método de negócio para troca de senha segura
@@ -77,11 +78,19 @@ public class User {
     }
 
     public void validatePassword(String password) {
-        String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*(),.?\":{}|<>]).{8,24}$";
 
-        if (password == null || !password.matches(regex)) {
-            throw new DomainException("A senha deve ter entre 8 e 24 caracteres, " +
-                    "incluindo letras maiúsculas, minúsculas e caracteres especiais.");
+        if (password == null) {
+            throw new DomainException("A senha não pode ser nula.");
+        }
+
+        if (password.startsWith("$2a$") || password.startsWith("$2b$")) {
+            if (password.length() > 255) {
+                throw new DomainException("O hash da senha excede o limite do banco de dados.");
+            }
+        } else {
+            if (password.length() < 8 || password.length() > 72) {
+                throw new DomainException("A senha deve ter entre 8 e 72 caracteres.");
+            }
         }
     }
 
@@ -89,6 +98,36 @@ public class User {
         if (phoneNumber == null || phoneNumber.length() != 11) {
             throw new DomainException("Phone deve ter pelo menos 11 caracteres.");
         }
+
+    }
+
+    public void updateUser(User user) {
+
+        if(user.getName() != null){
+            validateName(user.name);
+            this.name = user.name;
+        }
+
+        if(user.getEmail() != null){
+            validateEmail(user.email);
+            this.email = user.email;
+        }
+
+        if(user.getPhone() != null){
+            validatePhoneNumber(user.phone);
+            this.phone = user.phone;
+        }
+
+        if(user.getBirthDate() != null){
+            validateAge(user.getBirthDate());
+            this.birthDate = user.birthDate;
+        }
+
+        if(user.getPassword() != null){
+            validatePassword(user.password);
+            this.password = user.password;
+        }
+
 
     }
 
@@ -116,8 +155,12 @@ public class User {
         return password;
     }
 
-    public Role getRole() {
+    public Set<Role> getRole() {
         return role;
+    }
+
+    public void setRole(Set<Role> role) {
+        this.role = role;
     }
 
     public void setId(Long id) {
@@ -125,26 +168,28 @@ public class User {
     }
 
     public void setName(String name) {
+        validateName(name);
         this.name = name;
     }
 
     public void setEmail(String email) {
+        validateEmail(email);
         this.email = email;
     }
 
     public void setPhone(String phone) {
+        validatePhoneNumber(phone);
         this.phone = phone;
     }
 
     public void setBirthDate(LocalDate birthDate) {
+        validateAge(birthDate);
         this.birthDate = birthDate;
     }
 
     public void setPassword(String password) {
+        validatePassword(password);
         this.password = password;
     }
 
-    public void setRole(Role role) {
-        this.role = role;
-    }
 }

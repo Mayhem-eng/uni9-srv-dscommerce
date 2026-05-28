@@ -1,5 +1,6 @@
 package br.com.devsuperior.dscommerce.adapter.output.persistence;
 
+import br.com.devsuperior.dscommerce.adapter.output.cache.RedisCache;
 import br.com.devsuperior.dscommerce.adapter.input.mapper.product.ProductMapper;
 import br.com.devsuperior.dscommerce.adapter.output.Entity.ProductEntity;
 import br.com.devsuperior.dscommerce.adapter.output.repository.ProductJpaRepository;
@@ -18,6 +19,8 @@ public class ProductPersistenceAdapter implements ProductOutputPort {
 
     private final ProductJpaRepository productJpaRepository;
     private final ProductMapper productMapper;
+
+    private final RedisCache redisCache;
 
 
     @Transactional
@@ -60,16 +63,34 @@ public class ProductPersistenceAdapter implements ProductOutputPort {
     @Override
     public List<Product> buscarTodosOsProdutos() {
 
-        List<ProductEntity> listaProdutoEntity = productJpaRepository.findAll();
+        String key = "produtos:todos";
+
+        List<ProductEntity> listaProdutoEntity = redisCache.find(key);
+
+        if(listaProdutoEntity == null){
+            listaProdutoEntity = productJpaRepository.findAll();
+
+            redisCache.cacheValueIfAbstent(key, listaProdutoEntity, null);
+        }
+
 
         return productMapper.fromEntitiesToDomain(listaProdutoEntity);
 
     }
 
     @Override
+    public Optional<Product> buscarPorNome(String name) {
+
+        Optional<ProductEntity> productEntity = productJpaRepository.findByNameIgnoreCase(name);
+
+        return productEntity.map(productMapper::fromEntityToDomain);
+
+    }
+
+    @Override
     public Boolean existeProduto(String name) {
 
-        return productJpaRepository.existsByName(name);
+        return productJpaRepository.existsByNameIgnoreCase(name.trim());
 
     }
 }

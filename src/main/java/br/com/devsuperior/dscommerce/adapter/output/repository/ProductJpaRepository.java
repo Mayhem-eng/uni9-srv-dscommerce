@@ -8,6 +8,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Repository
 public interface ProductJpaRepository extends JpaRepository<ProductEntity, Long> {
 
@@ -19,6 +21,7 @@ public interface ProductJpaRepository extends JpaRepository<ProductEntity, Long>
     @Query("DELETE FROM ProductEntity p WHERE p.name = :name")
     Void deleteByName(@Param("name") String name);
 
-    Boolean existsByName(String name);
+    Boolean existsByNameIgnoreCase(String name);
 
+    Optional<ProductEntity> findByNameIgnoreCase(String name);
 }

@@ -19,6 +19,8 @@ public class ProductEntity {
 
     private String imgUrl;
 
+    private Integer quantity;
+
 
     @ManyToOne
     @JoinColumn(name = "category_id")
@@ -72,7 +74,13 @@ public class ProductEntity {
         this.imgUrl = imgUrl;
     }
 
+    public Integer getQuantity() {
+        return quantity;
+    }
 
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
 
     public ProductEntity atualizarProduto(Product product) {
         if(product.getName() != null) {

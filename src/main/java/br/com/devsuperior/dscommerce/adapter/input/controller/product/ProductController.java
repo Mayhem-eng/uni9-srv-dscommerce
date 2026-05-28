@@ -2,6 +2,7 @@ package br.com.devsuperior.dscommerce.adapter.input.controller.product;
 
 import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductRequestDto;
 import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductResponseDto;
+import br.com.devsuperior.dscommerce.adapter.input.dto.productDto.ProductUpdateRequestDto;
 import br.com.devsuperior.dscommerce.adapter.input.mapper.product.ProductMapper;
 import br.com.devsuperior.dscommerce.application.domain.Product;
 import br.com.devsuperior.dscommerce.application.port.input.product.*;
@@ -9,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.rmi.UnexpectedException;
@@ -17,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping(path = "/product")
-public class ProductController {
+public class ProductController implements SwaggerProduct{
 
 
     private final ProductMapper productMapper;
@@ -28,26 +30,24 @@ public class ProductController {
     private final DeleteProductUseCase deleteProductUseCase;
 
 
+    @PreAuthorize("hasAuthority('SCOPE_AUTHORITY_ADMIN')")
     @PostMapping(path = "/create")
-    public ResponseEntity<ProductResponseDto> createProduct(@RequestBody @Valid ProductRequestDto productRequestDto) throws UnexpectedException {
+    public ResponseEntity<ProductResponseDto> createProduct( @RequestHeader(value = "Authorization") String authorization,
+                                                             @RequestBody @Valid ProductRequestDto productRequestDto) throws UnexpectedException {
 
             Product product = productMapper.fromRequesttoDomain(productRequestDto);
 
-//        try {
             Product productCreate = createProductUseCase.createProduct(product);
 
             ProductResponseDto responseDto = productMapper.fromDomainToResponseDto(productCreate);
 
             return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
 
-//        } catch (RuntimeException e) {
-//            throw new UnexpectedException("Excecao ao tentar salvar produto");
-//        }
-
     }
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<ProductResponseDto> findById(@PathVariable Long id) {
+
         Product product = findByIdProductUseCase.findById(id);
 
         ProductResponseDto responseDto = productMapper.fromDomainToResponseDto(product);
@@ -68,10 +68,13 @@ public class ProductController {
     }
 
 
+    @PreAuthorize("hasAuthority('SCOPE_AUTHORITY_ADMIN')")
     @PutMapping(value = "/{id}")
-    public ResponseEntity<ProductResponseDto> update(@PathVariable Long id, @Valid @RequestBody ProductRequestDto dto) {
-        Product product = productMapper.fromRequesttoDomain(dto);
-        product.setId(id);
+    public ResponseEntity<ProductResponseDto> update( @RequestHeader(value = "Authorization") String authorization,
+                                                      @PathVariable Long id, @Valid @RequestBody ProductUpdateRequestDto dto) {
+
+        Product product = new  Product();
+        productMapper.updateProductToRequestFromDomain(id, dto, product);
 
         Product newProduct = updateProductUseCase.updateProduct(id, product);
 
@@ -79,8 +82,10 @@ public class ProductController {
 
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_AUTHORITY_ADMIN')")
     @DeleteMapping(value = "/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete( @RequestHeader(value = "Authorization") String authorization,
+                                        @PathVariable Long id) {
 
 
         Product product = findByIdProductUseCase.findById(id);

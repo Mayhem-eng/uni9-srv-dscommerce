@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping(path = "/category")
-public class CategoryController {
+public class CategoryController implements SwaggerCategory{
 
     private final CreateCategoryUseCase createCategoryUseCase;
     private final FindByIdCategoryUseCase findByIdCategoryUseCase;
@@ -26,8 +27,10 @@ public class CategoryController {
     private final DeleteCategoryUseCase deleteCategoryUseCase;
 
 
+    @PreAuthorize("hasAuthority('SCOPE_AUTHORITY_ADMIN')")
     @PostMapping(path = "/create")
-    public ResponseEntity<CategoryResponseDto> createCategory(@RequestBody @Valid CategoryRequestDto categoryRequestDto){
+    public ResponseEntity<CategoryResponseDto> createCategory( @RequestHeader(value = "Authorization") String authorization,
+                                                               @RequestBody @Valid CategoryRequestDto categoryRequestDto){
 
         Category category = createCategoryUseCase.createCategory(
                                 categoryMapper.fromRequestToCategory(categoryRequestDto));
@@ -37,8 +40,10 @@ public class CategoryController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_AUTHORITY_ADMIN')")
     @GetMapping(value = "/{id}")
-    public ResponseEntity<CategoryResponseDto> findById(@PathVariable Long id) {
+    public ResponseEntity<CategoryResponseDto> findById( @RequestHeader(value = "Authorization") String authorization,
+                                                         @PathVariable Long id) {
 
         Category category = findByIdCategoryUseCase.findById(id);
 
@@ -61,7 +66,8 @@ public class CategoryController {
 
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<CategoryResponseDto> update(@PathVariable Long id, @Valid @RequestBody CategoryRequestDto dto) {
+    public ResponseEntity<CategoryResponseDto> update( @RequestHeader(value = "Authorization") String authorization,
+                                                       @PathVariable Long id, @Valid @RequestBody CategoryRequestDto dto) {
 
         Category newCategory = categoryMapper.fromRequestToCategory(dto);
 
@@ -74,7 +80,8 @@ public class CategoryController {
     }
 
     @DeleteMapping(value = "/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete( @RequestHeader(value = "Authorization") String authorization,
+                                        @PathVariable Long id) {
 
         if(deleteCategoryUseCase.deleteCategory(id)){
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

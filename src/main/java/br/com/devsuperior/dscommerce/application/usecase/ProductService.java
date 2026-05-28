@@ -68,7 +68,7 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
         );
 
 
-        Product productSaved = new Product(product.getId(), product.getName(), product.getDescription(), product.getPrice(), product.getImgUrl(), category);
+        Product productSaved = new Product(product.getId(), product.getName(), product.getDescription(), product.getPrice(), product.getImgUrl(), category, product.getQuantity());
 
 
         return productOutputPort.salvarProduto(productSaved);
@@ -80,7 +80,7 @@ public class ProductService implements CreateProductUseCase, UpdateProductUseCas
         Product newProduct = productOutputPort.buscarProdutoPorId(id).orElseThrow(() ->
                 new NotFoundProductException("Produto nao encontrado"));
 
-        if(productOutputPort.existeProduto(product.getName())){
+        if(product.getName() != null && productOutputPort.existeProduto(product.getName())){
             throw new DuplicateProductNameException("O produto " + product.getName() + " ja esta cadastrado");
         }
 

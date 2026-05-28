@@ -19,13 +19,16 @@ public class Product {
 
     private Category category;
 
+    private Integer quantity;
+
     public Product() {
     }
 
-    public Product(Long id, String name, String description, Double price, String imgUrl, Category category) {
+    public Product(Long id, String name, String description, Double price, String imgUrl, Category category, Integer quantity) {
         validateName(name);
         validatePrice(price);
         validateImgUrl(imgUrl);
+        validateQuantity(quantity);
 
         this.id = id;
         this.name = name;
@@ -33,6 +36,14 @@ public class Product {
         this.price = price;
         this.imgUrl = imgUrl;
         this.category = category;
+        this.quantity = quantity;
+    }
+
+    private void validateQuantity(Integer quantity) {
+        if(quantity < 0) {
+            throw new DomainException("Quantidade nao pode ser menor que zero.");
+        }
+
     }
 
     private void validadeCategory(List<Category> categories) {
@@ -120,18 +131,36 @@ public class Product {
         this.category = category;
     }
 
-    public Product updateProduct(Product product){
-        validateName(product.getName());
-        validatePrice(product.getPrice());
+    public Integer getQuantity() {
+        return quantity;
+    }
 
-        this.name = product.getName();
-        this.price = product.getPrice();
+    public void setQuantity(Integer quantity) {
+        validateQuantity(quantity);
+        this.quantity = quantity;
+    }
+
+    public Product updateProduct(Product product){
+        if(product.name != null) {
+            validateName(product.name);
+            this.name = product.name;
+        }
+
+        if(product.price != null) {
+            validatePrice(product.price);
+            this.price = product.price;
+        }
 
         if(product.description != null){
             this.description = product.getDescription();
         }
         if(product.imgUrl != null){
             this.imgUrl = product.getImgUrl();
+        }
+
+        if(product.quantity != null) {
+            validateQuantity(product.quantity);
+            this.quantity = product.quantity;
         }
 
         return this;

@@ -1,32 +1,43 @@
 package br.com.devsuperior.dscommerce.application.domain;
 
-import br.com.devsuperior.dscommerce.application.domain.enums.OrderStatus;
-
-import java.time.Instant;
+import java.util.List;
 
 public class Order {
 
-    private final Long id;
+    private Long id;
 
-    private final Instant instant;
+    private List<OrderItem> orderItem;
 
-    private final OrderStatus status;
+    private Double total = 0.0;
 
-    public Order(Long id, Instant instant, OrderStatus status) {
+
+
+    public Order(Long id, List<OrderItem> orderItem) {
         this.id = id;
-        this.instant = instant;
-        this.status = status;
+        this.orderItem = orderItem;
     }
 
     public Long getId() {
         return id;
     }
 
-    public Instant getInstant() {
-        return instant;
+    public void setId(Long id) {
+        this.id = id;
     }
 
-    public OrderStatus getStatus() {
-        return status;
+    public List<OrderItem> getOrderItem() {
+        return orderItem;
+    }
+
+    public void setOrderItem(List<OrderItem> orderItem) {
+        this.orderItem = orderItem;
+    }
+
+    public Double getTotal() {
+        return total;
+    }
+
+    public void setTotal(Double total) {
+        this.total = total;
     }
 }

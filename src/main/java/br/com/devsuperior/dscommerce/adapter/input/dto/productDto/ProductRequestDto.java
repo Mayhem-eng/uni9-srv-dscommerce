@@ -1,19 +1,23 @@
 package br.com.devsuperior.dscommerce.adapter.input.dto.productDto;
 
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 
 public record ProductRequestDto(
 
-        Long id,
+        @Null Long id,
 
-        @NotEmpty(message = "Name nao pode ser vazio") String name,
+        @NotBlank(message = "Name nao pode ser vazio") String name,
 
         @Min(value = 1, message = "Preco nao pode ser menor que zero") Double price,
 
-        @NotEmpty(message = "Descricao nao pode ser vazia") String description,
+        @NotBlank(message = "Descricao nao pode ser vazia") String description,
 
-        @NotEmpty(message = "Imagem nao pode ser vazia") String imgUrl,
+        @NotBlank(message = "Imagem nao pode ser vazia") String imgUrl,
 
-        @NotEmpty(message = "Categoria nao pode ser vazia") String category) {
+        @NotBlank(message = "Categoria nao pode ser vazia") String category,
+
+        @NotNull(message = "Quantidade nao pode ser vazia") @Min(value = 1, message = "Quantidade deve ter valor minimo 1") Integer quantity) {
 }
